@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CRM-система — управление задачами</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <span class="logo">◎</span>
+            <span class="name">TaskFlow&nbsp;CRM</span>
+        </div>
+        <div class="status" id="server-status" title="Состояние сервера">
+            <span class="dot"></span>
+            <span class="status-text">Сервер запускается…</span>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <h1>CRM-система для управления задачами</h1>
+            <p class="lead">
+                Аналог Trello и Jira с упором на аналитику и умного ИИ-помощника.
+                Канбан-доска с drag-and-drop, загрузка файлов, разграничение прав
+                доступа и рекомендации нейросети — с чего начать день.
+            </p>
+            <div class="hero-meta">
+                <span class="badge">Модуль D01 · Настройка окружения</span>
+                <span class="badge ghost">Flask · SQLAlchemy · SQLite</span>
+            </div>
+        </section>
+
+        <section class="roles">
+            <h2>Три роли пользователей</h2>
+            <div class="grid">
+                <article class="card">
+                    <h3>👤 Admin</h3>
+                    <p class="role-name">Администратор</p>
+                    <p>Управляет сотрудниками: создаёт, удаляет, назначает роли.</p>
+                </article>
+                <article class="card">
+                    <h3>📋 Manager</h3>
+                    <p class="role-name">Менеджер</p>
+                    <p>Создаёт проекты, ставит задачи сотрудникам, устанавливает дедлайны.</p>
+                </article>
+                <article class="card">
+                    <h3>🛠 Worker</h3>
+                    <p class="role-name">Исполнитель</p>
+                    <p>Видит только свои задачи, меняет статусы (Todo → In Progress → Done), прикрепляет файлы.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="stack">
+            <h2>Стек технологий</h2>
+            <ul class="chips">
+                <li>Python 3</li>
+                <li>Flask</li>
+                <li>SQLAlchemy</li>
+                <li>SQLite</li>
+                <li>HTML / CSS / JS</li>
+                <li>Fetch API</li>
+                <li>Drag-and-Drop</li>
+                <li>Локальная LLM</li>
+                <li>PyTest</li>
+            </ul>
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <span>© <span id="year"></span> TaskFlow CRM</span>
+        <span class="time" id="clock">--:--:--</span>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

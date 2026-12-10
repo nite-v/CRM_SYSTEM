@@ -1,0 +1,55 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# ---- Виртуальное окружение ----
+venv/
+env/
+.venv/
+ENV/
+env.bak/
+venv.bak/
+
+# ---- Flask / SQLAlchemy ----
+instance/
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+
+# ---- Переменные окружения / секреты ----
+.env
+.env.local
+.env.production
+
+# ---- Тестирование и покрытие ----
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# ---- Сборка и дистрибуция ----
+build/
+dist/
+*.egg-info/
+*.egg
+
+# ---- PyInstaller (сборка в .exe) ----
+*.spec
+build_exe/
+
+# ---- IDE и редакторы ----
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ---- ОС ----
+.DS_Store
+Thumbs.db
+desktop.ini
