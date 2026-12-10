@@ -30,6 +30,14 @@ def create_app(config_name: str = 'development') -> Flask:
     # Инициализация расширений
     db.init_app(app)
 
+    # В режиме разработки автоматически создаём таблицы, если их ещё нет
+    # (db.create_all() идемпотентен — существующие данные не удаляет).
+    # В production схема применяется миграциями, а не при запуске.
+    if app.config.get('DEBUG'):
+        from backend import models  # noqa: F401  — регистрирует модели в db.metadata
+        with app.app_context():
+            db.create_all()
+
     # --- Маршруты -------------------------------------------------------
     # Приветственная страница. Регистрация blueprints (auth, api, tasks ...)
     # будет добавлена в последующих модулях D02+.
