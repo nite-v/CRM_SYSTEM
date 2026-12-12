@@ -98,6 +98,20 @@ class User(db.Model):
         """Проверяет пароль против сохранённого хэша."""
         return check_password_hash(self.password_hash, password)
 
+    # --- Сериализация (D03) -----------------------------------------------
+    def to_dict(self, include_email: bool = True) -> dict:
+        """Безопасное представление пользователя для JSON-ответов.
+
+        Хэш пароля НИКОГДА не попадает в ответ.
+        """
+        return {
+            'id': self.id,
+            'username': self.username,
+            'email': self.email if include_email else None,
+            'role': self.role.value,
+            'created_at': self.created_at.isoformat() if self.created_at else None,
+        }
+
     def __repr__(self):
         return f"<User {self.username} ({self.role.value})>"
 

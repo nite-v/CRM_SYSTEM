@@ -26,13 +26,22 @@ crm-system/
 ├── backend/            # Логика приложения (БД, API, маршруты)
 │   ├── __init__.py     # Фабрика приложения (create_app) + расширения
 │   ├── config.py       # Конфигурации (dev / prod / testing)
-│   └── models.py       # Модели БД: User, Project, Task, Comment (D02)
+│   ├── utils.py        # Хелпер wants_json() (D03)
+│   ├── decorators.py   # login_required / role_required / … (D03)
+│   ├── auth.py         # Blueprint /auth — регистрация и вход (D03)
+│   ├── models.py       # Модели БД: User, Project, Task, Comment (D02)
+│   └── admin.py        # Blueprint /admin — RBAC-демонстрация (D03)
 ├── templates/          # HTML-шаблоны Jinja2
 │   └── index.html      # Приветственная страница
+│   └── auth/           # Формы входа и регистрации (D03)
+│       ├── login.html
+│       └── register.html
 ├── static/             # Статика (CSS, JS, изображения)
 │   ├── css/
 │   └── js/
-├── tests/              # Unit-тесты (PyTest, модуль D04+)
+├── tests/              # Unit-тесты (PyTest)
+│   ├── conftest.py     # Фикстуры: app, client, seed-пользователи (D03)
+│   └── test_auth.py    # Тесты аутентификации и RBAC (D03)
 ├── db/
 │   └── seed.sql        # Тестовые данные (одноразовая загрузка, D02)
 ├── docs/
@@ -91,14 +100,40 @@ sqlite3 instance/crm.db < db/seed.sql  # одноразовая загрузка
 - **D02 — Проектирование БД и ER-диаграмма** ✅ — модели User, Project, Task,
   Comment (SQLAlchemy), связи 1:N и M:N, ER-диаграмма в `docs/ER-diagram.md`,
   тестовые данные в `db/seed.sql`.
+- **D03 — Аутентификация и RBAC** ✅ — регистрация/вход/выход/профиль,
+хэширование паролей, сессии на `signed cookie`, декораторы
+`login_required / role_required / admin_required / manager_required`,
+админский `blueprint /admin` (демонстрация RBAC), PyTest-тесты.
 
-Следующие модули добавят аутентификацию и RBAC (D03), API (D04),
-Канбан-доску (D05), загрузку файлов (D06), ИИ-ассистента (D07) и аналитику (D08).
+Следующие модули добавят API (D04), Канбан-доску (D05), загрузку файлов (D06),
+ИИ-ассистента (D07), аналитику (D08) и сборку в .exe
 
 ## История изменений (Changelog)
 
 Журнал ведётся по модулям — дополняет историю коммитов Git и позволяет
 отслеживать версию проекта.
+
+### D03 — Аутентификация и RBAC
+
+- Реализованы маршруты `POST /auth/register`, `POST /auth/login`,
+  `POST /auth/logout`, `GET /auth/me`. GET-варианты `/auth/login`
+  и `/auth/register` отдают HTML-формы из `templates/auth/`.
+- Пароли хранятся только как хэши werkzeug; `User.to_dict()` не выдаёт
+  `password_hash` в JSON.
+- Настроены сессии: signed cookie (`SECRET_KEY`), `HttpOnly`, `SameSite=Lax`,
+  `PERMANENT_SESSION_LIFETIME = 7 дней`; при логине сессия пересоздаётся
+  (защита от session fixation).
+- Декораторы `login_required`, `role_required(*roles)`, `admin_required`,
+  `manager_required` в `backend/decorators.py`. `g.user` заполняется
+  в `before_request` внутри `create_app()`.
+- Blueprint `/admin` (`backend/admin.py`) — список/создание/удаление/смена
+  роли пользователей и `/admin/stats`, всё под `@admin_required`.
+- Публичная регистрация создаёт только `worker`; назначение `admin/manager` —
+  через админские endpoints.
+- Тесты: `tests/conftest.py` (фикстуры `app`, `client`, seed-пользователи)
+  и `tests/test_auth.py` (логин/логаут, cookie, 401/403/200 по ролям,
+  смена роли, запрет удаления себя).
+- Коммит: `feat: auth and RBAC (Role-Based Access Control)`.
 
 ### D02 — Проектирование БД и ER-диаграмма
 

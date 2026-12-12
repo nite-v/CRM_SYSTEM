@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Регистрация — TaskFlow CRM</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<header class="topbar">
+    <div class="brand"><span class="logo">◎</span><span class="name">TaskFlow&nbsp;CRM</span></div>
+</header>
+<main class="container" style="max-width: 420px; padding-top: 60px;">
+    <h1>Регистрация</h1>
+    <p style="color:#666;">Публичная регистрация создаёт пользователя с ролью <b>Worker</b>.</p>
+    <form id="register-form" style="display:flex; flex-direction:column; gap:12px;">
+        <input name="username" placeholder="Логин (мин. 3 символа)" autocomplete="username" required>
+        <input name="email" type="email" placeholder="Email" autocomplete="email" required>
+        <input name="password" type="password" placeholder="Пароль (мин. 6 символов)" autocomplete="new-password" required>
+        <button type="submit">Зарегистрироваться</button>
+        <p id="msg" style="margin:0; min-height:1.2em;"></p>
+    </form>
+    <p>Уже есть аккаунт? <a href="{{ url_for('auth.login') }}">Войти</a></p>
+</main>
+<script>
+document.getElementById('register-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    const res = await fetch('/auth/register', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+            username: fd.get('username'),
+            email: fd.get('email'),
+            password: fd.get('password')
+        })
+    });
+    const data = await res.json().catch(() => ({}));
+    const msg = document.getElementById('msg');
+    if (res.ok) {
+        msg.style.color = 'green';
+        msg.textContent = 'Готово! Перенаправление на вход…';
+        setTimeout(() => window.location.href = '/auth/login', 500);
+    } else {
+        msg.style.color = '#c00';
+        msg.textContent = data.errors
+            ? Object.values(data.errors).join('; ')
+            : (data.error || 'Ошибка регистрации');
+    }
+});
+</script>
+</body>
+</html>
