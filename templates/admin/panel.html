@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block title %}Админ-панель — TaskFlow CRM{% endblock %}
+
+{% block content %}
+    <div class="page-head">
+        <h1>Админ-панель</h1>
+        <p class="muted">Управление пользователями и общая статистика системы.</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card"><div class="num" data-stat="users">—</div><div class="lbl">Пользователи</div></div>
+        <div class="stat-card"><div class="num" data-stat="projects">—</div><div class="lbl">Проекты</div></div>
+        <div class="stat-card"><div class="num" data-stat="tasks">—</div><div class="lbl">Задачи</div></div>
+        <div class="stat-card"><div class="num" data-stat="comments">—</div><div class="lbl">Комментарии</div></div>
+    </div>
+
+    <div class="panel-card">
+        <header>
+            <span>Пользователи системы</span>
+            <button class="btn btn-primary" id="btn-create-user" type="button">+ Создать пользователя</button>
+        </header>
+        <div class="table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Логин</th>
+                        <th>Email</th>
+                        <th>Роль</th>
+                        <th>Создан</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody id="users-tbody">
+                    <tr><td colspan="6" class="empty-hint">Загрузка…</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+{# Модуль D05 M2 подключит здесь JS для загрузки /admin/users и /admin/stats через Fetch API. #}
+{% endblock %}

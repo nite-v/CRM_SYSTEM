@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}Дашборд — TaskFlow CRM{% endblock %}
+
+{% block content %}
+    <div class="page-head">
+        <h1>Канбан-доска</h1>
+        <p class="muted">Перетащите карточку задачи между колонками, чтобы изменить её статус.</p>
+    </div>
+
+    <div class="board" id="board">
+        <section class="column" data-status="todo">
+            <header class="column-head">
+                <h2>Todo</h2>
+                <span class="count" data-count="todo">0</span>
+            </header>
+            <div class="task-list" data-status="todo">
+                <p class="empty-hint">Задач нет</p>
+            </div>
+        </section>
+
+        <section class="column" data-status="in_progress">
+            <header class="column-head">
+                <h2>In Progress</h2>
+                <span class="count" data-count="in_progress">0</span>
+            </header>
+            <div class="task-list" data-status="in_progress">
+                <p class="empty-hint">Задач нет</p>
+            </div>
+        </section>
+
+        <section class="column" data-status="done">
+            <header class="column-head">
+                <h2>Done</h2>
+                <span class="count" data-count="done">0</span>
+            </header>
+            <div class="task-list" data-status="done">
+                <p class="empty-hint">Задач нет</p>
+            </div>
+        </section>
+    </div>
+{% endblock %}
+
+{% block scripts %}
+{# Модуль D05 M2 подключит здесь static/js/kanban.js для загрузки задач и drag-and-drop. #}
+{% endblock %}

@@ -5,7 +5,7 @@
 Код строго разделён: БД (models.py), аутентификация (auth.py),
 RBAC-декораторы (decorators.py), админские маршруты (admin.py).
 """
-from flask import Flask, g, render_template, session
+from flask import Flask, g, redirect, render_template, request, session, url_for
 from flask_sqlalchemy import SQLAlchemy
 
 # Общий экземпляр SQLAlchemy. Инициализируется в create_app().
@@ -53,5 +53,31 @@ def create_app(config_name: str = 'development') -> Flask:
     @app.route('/')
     def index():
         return render_template('index.html')
+
+    # --- HTML-страницы интерфейса (модуль D05 M1) ------------------------
+    from backend.decorators import login_required
+    from backend.models import Role
+
+    @app.route('/dashboard')
+    @login_required
+    def dashboard():
+        """Канбан-доска текущего пользователя."""
+        return render_template('dashboard.html')
+
+    @app.route('/admin/panel')
+    def admin_panel():
+        """Панель администратора (HTML-страница).
+
+        Маршрут находится под /admin/, но это страница, а не API-эндпоинт.
+        Поэтому доступ проверяем вручную и редиректим в браузер, а не через
+        @login_required: декоратор для путей /admin/* отдаёт JSON 401
+        (см. utils.wants_json), что для страницы — плохой UX. А API-эндпоинты
+        /admin/users, /admin/stats остаются под @admin_required (JSON 403).
+        """
+        if g.user is None:
+            return redirect(url_for('auth.login', next=request.path))
+        if g.user.role != Role.ADMIN:
+            return redirect(url_for('dashboard'))
+        return render_template('admin/panel.html')
 
     return app
