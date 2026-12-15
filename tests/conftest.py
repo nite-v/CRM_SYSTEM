@@ -1,4 +1,4 @@
-"""Общие фикстуры для тестов (модуль D03)."""
+"""Общие фикстуры для тестов (модуль D03 → D05 M3)."""
 import pytest
 
 from backend import create_app, db
@@ -36,6 +36,12 @@ def _seed_users():
 
 
 def login(client, username, password):
-    """Хелпер: логин через /auth/login (ставит cookie в test-client)."""
+    """Логин через /auth/login. Возвращает response с JWT в JSON
+    (access_token/refresh_token) и ставит httpOnly-cookie в test-client."""
     return client.post('/auth/login',
                        json={'username': username, 'password': password})
+
+
+def auth_header(token):
+    """Заголовок `Authorization: Bearer <token>` для JWT-запросов."""
+    return {'Authorization': f'Bearer {token}'}

@@ -11,11 +11,12 @@ class Config:
     SECRET_KEY = os.environ.get('SECRET_KEY', 'dev-secret-key-change-in-production')
     SQLALCHEMY_TRACK_MODIFICATIONS = False
 
-    # --- Сессии (D03) ---------------------------------------------------
-    PERMANENT_SESSION_LIFETIME = timedelta(days=7)
-    SESSION_COOKIE_HTTPONLY = True
-    SESSION_COOKIE_SAMESITE = 'Lax'
-    SESSION_COOKIE_SECURE = False  # в production — True (только HTTPS)
+    # --- JWT (D05 M3): сессии упразднены, аутентификация по токенам --------
+    JWT_ACCESS_LIFETIME = timedelta(hours=2)
+    JWT_REFRESH_LIFETIME = timedelta(days=14)
+    JWT_COOKIE_NAME = 'access_token'
+    JWT_REFRESH_COOKIE_NAME = 'refresh_token'
+    JWT_COOKIE_SECURE = False  # в production — True (только HTTPS)
 
 
 class DevelopmentConfig(Config):
@@ -33,7 +34,7 @@ class ProductionConfig(Config):
 
     DEBUG = False
     SQLALCHEMY_DATABASE_URI = os.environ.get('DATABASE_URL')
-    SESSION_COOKIE_SECURE = True  # cookie передаются только по HTTPS
+    JWT_COOKIE_SECURE = True  # cookie передаются только по HTTPS
 
 
 class TestingConfig(Config):

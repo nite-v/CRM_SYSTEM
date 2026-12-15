@@ -25,7 +25,7 @@
 
     async function loadStats() {
         try {
-            var res = await fetch('/admin/stats', { headers: { 'Accept': 'application/json' } });
+            var res = await apiFetch('/admin/stats', { headers: { 'Accept': 'application/json' } });
             if (res.status === 401) {
                 window.location.href = '/auth/login?next=/admin/panel';
                 return;
@@ -48,7 +48,7 @@
     async function loadUsers() {
         var tbody = document.getElementById('users-tbody');
         try {
-            var res = await fetch('/admin/users', { headers: { 'Accept': 'application/json' } });
+            var res = await apiFetch('/admin/users', { headers: { 'Accept': 'application/json' } });
             if (res.status === 403) {
                 showPanelError('Недостаточно прав.');
                 return;
@@ -90,7 +90,7 @@
 
     async function changeRole(id, role) {
         try {
-            var res = await fetch('/admin/users/' + id + '/role', {
+            var res = await apiFetch('/admin/users/' + id + '/role', {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ role: role })
@@ -109,7 +109,7 @@
     async function deleteUser(id, username) {
         if (!confirm('Удалить пользователя «' + username + '»?')) return;
         try {
-            var res = await fetch('/admin/users/' + id, { method: 'DELETE' });
+            var res = await apiFetch('/admin/users/' + id, { method: 'DELETE' });
             if (!res.ok) {
                 var d = await res.json().catch(function () { return {}; });
                 throw new Error(d.error || 'HTTP ' + res.status);
@@ -139,7 +139,7 @@
         msg.className = 'msg';
         msg.textContent = '';
         try {
-            var res = await fetch('/admin/users', {
+            var res = await apiFetch('/admin/users', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)

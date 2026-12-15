@@ -33,6 +33,8 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
     });
     const data = await res.json().catch(() => ({}));
     if (res.ok) {
+        // Сохраняем access-токен для заголовка Authorization: Bearer (D05 M3).
+        if (window.Auth && data.access_token) Auth.setToken(data.access_token);
         msg.classList.add('ok');
         msg.textContent = 'Успешный вход. Перенаправление…';
         // Если login_required прислал ?next=… — возвращаемся туда; иначе на дашборд.

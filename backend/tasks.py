@@ -1,18 +1,16 @@
-"""API задач для Канбан-доски (модуль D05 M2).
+"""API задач для Канбан-доски (модуль D05 M2 → M3).
 
 Эндпоинты:
     GET  /api/tasks          — список задач, видимых текущему пользователю
-    PUT  /api/tasks/<id>     — обновить статус задачи (вызывается при
-                               перемещении карточки drag-and-drop'ом)
+    PUT  /api/tasks/<id>     — обновить статус задачи (drag-and-drop)
 
-Аутентификация — сессионная (D03). В модуле D05 M3 перепишется на JWT,
-а прямые запросы к моделям уйдут в слой repositories/.
+Аутентификация — JWT (D05 M3). Слой данных вынесен в `repositories/`.
 """
 from flask import Blueprint, g, jsonify, request
 
-from backend import db
 from backend.decorators import login_required
-from backend.models import Task, TaskStatus
+from backend.models import TaskStatus
+from backend.repositories import TaskRepository
 
 tasks_bp = Blueprint('tasks', __name__, url_prefix='/api')
 
@@ -38,18 +36,15 @@ def _parse_status(raw):
 def list_tasks():
     """Задачи, видимые текущему пользователю.
 
-    Admin видит все задачи; Manager — созданные им; Worker — назначенные ему
-    (см. README: «Видит только свои задачи»).
+    Admin видит все; Manager — созданные им; Worker — назначенные ему.
     """
     user = g.user
     if user.role.value == 'admin':
-        tasks = Task.query.order_by(Task.created_at.desc()).all()
+        tasks = TaskRepository.list_all()
     elif user.role.value == 'manager':
-        tasks = Task.query.filter_by(created_by=user.id) \
-            .order_by(Task.created_at.desc()).all()
+        tasks = TaskRepository.list_created_by(user.id)
     else:  # worker
-        tasks = Task.query.filter_by(assigned_to=user.id) \
-            .order_by(Task.created_at.desc()).all()
+        tasks = TaskRepository.list_assigned_to(user.id)
     return jsonify({'count': len(tasks),
                     'tasks': [t.to_dict() for t in tasks]}), 200
 
@@ -60,9 +55,8 @@ def update_task(task_id):
     """Обновление статуса задачи при перемещении карточки.
 
     Разрешено исполнителю (assigned_to), автору (created_by) или админу.
-    Возвращает обновлённую задачу; при ошибке клиент откатывает карточку.
     """
-    task = db.session.get(Task, task_id)
+    task = TaskRepository.get_by_id(task_id)
     if task is None:
         return jsonify({'error': 'Задача не найдена'}), 404
 
@@ -77,6 +71,5 @@ def update_task(task_id):
         return jsonify({'error': 'Недопустимый статус',
                         'allowed': [s.value for s in TaskStatus]}), 400
 
-    task.status = status
-    db.session.commit()
+    task = TaskRepository.update_status(task, status)
     return jsonify({'message': 'Статус обновлён', 'task': task.to_dict()}), 200

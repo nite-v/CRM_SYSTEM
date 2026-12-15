@@ -36,6 +36,7 @@
         <span>© <span id="year"></span> TaskFlow CRM</span>
     </footer>
 
+    <script src="{{ url_for('static', filename='js/api.js') }}"></script>
     <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
     {% block scripts %}{% endblock %}
 </body>

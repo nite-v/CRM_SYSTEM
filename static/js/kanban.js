@@ -39,7 +39,7 @@
 
     async function loadTasks() {
         try {
-            var res = await fetch('/api/tasks', { headers: { 'Accept': 'application/json' } });
+            var res = await apiFetch('/api/tasks', { headers: { 'Accept': 'application/json' } });
             if (res.status === 401) {
                 window.location.href = '/auth/login?next=/dashboard';
                 return;
@@ -132,7 +132,7 @@
 
         // Сохраняем статус на сервере.
         try {
-            var res = await fetch('/api/tasks/' + drag.id, {
+            var res = await apiFetch('/api/tasks/' + drag.id, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ status: toStatus })

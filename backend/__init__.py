@@ -5,7 +5,7 @@
 Код строго разделён: БД (models.py), аутентификация (auth.py),
 RBAC-декораторы (decorators.py), админские маршруты (admin.py).
 """
-from flask import Flask, g, redirect, render_template, request, session, url_for
+from flask import Flask, g, redirect, render_template, request, url_for
 from flask_sqlalchemy import SQLAlchemy
 
 # Общий экземпляр SQLAlchemy. Инициализируется в create_app().
@@ -35,13 +35,14 @@ def create_app(config_name: str = 'development') -> Flask:
         with app.app_context():
             db.create_all()
 
-    # --- Загрузка текущего пользователя из сессии (D03) -------------------
-    # `g.user` доступен во всех декораторах и маршрутах.
+    # --- Загрузка текущего пользователя из JWT (D05 M3) -------------------
+    # `g.user` доступен во всех декораторах и маршрутах. Сессии упразднены:
+    # токен берётся из заголовка `Authorization: Bearer` (API/JS) либо из
+    # httpOnly-cookie `access_token` (навигация по серверным страницам).
     @app.before_request
     def load_current_user():
-        from backend.models import User
-        user_id = session.get('user_id')
-        g.user = db.session.get(User, user_id) if user_id else None
+        from backend.security import get_user_from_request
+        g.user = get_user_from_request()
 
     # --- Blueprints -------------------------------------------------------
     from backend.admin import admin_bp

@@ -1,12 +1,14 @@
-"""Админские маршруты — только ADMIN (демонстрация RBAC, модуль D03).
+"""Админские маршруты — только ADMIN (RBAC). Слой данных — repositories (D05 M3).
 
 Все endpoints защищены `@admin_required`: WORKER и MANAGER получат 403.
+Прямых запросов к моделям/SQLAlchemy здесь нет — только вызовы репозитория.
 """
 from flask import Blueprint, g, jsonify, request
 
-from backend import db
 from backend.decorators import admin_required
-from backend.models import Comment, Project, Role, Task, User
+from backend.models import Role
+from backend.repositories import (CommentRepository, ProjectRepository,
+                                  TaskRepository, UserRepository)
 
 admin_bp = Blueprint('admin', __name__, url_prefix='/admin')
 
@@ -25,7 +27,7 @@ def _parse_role(raw: str):
 @admin_bp.route('/users', methods=['GET'])
 @admin_required
 def list_users():
-    users = User.query.order_by(User.id).all()
+    users = UserRepository.list_all()
     return jsonify({'count': len(users),
                     'users': [u.to_dict() for u in users]}), 200
 
@@ -42,11 +44,11 @@ def create_user():
     errors = {}
     if len(username) < 3:
         errors['username'] = 'Минимум 3 символа'
-    elif User.query.filter_by(username=username).first():
+    elif UserRepository.get_by_username(username):
         errors['username'] = 'Логин уже занят'
     if '@' not in email:
         errors['email'] = 'Некорректный email'
-    elif User.query.filter_by(email=email).first():
+    elif UserRepository.get_by_email(email):
         errors['email'] = 'Email уже занят'
     if len(password) < 6:
         errors['password'] = 'Минимум 6 символов'
@@ -55,10 +57,8 @@ def create_user():
     if errors:
         return jsonify({'error': 'Validation failed', 'errors': errors}), 400
 
-    user = User(username=username, email=email, role=role)
-    user.set_password(password)
-    db.session.add(user)
-    db.session.commit()
+    user = UserRepository.create(username=username, email=email,
+                                 password=password, role=role)
     return jsonify({'message': 'Пользователь создан',
                     'user': user.to_dict()}), 201
 
@@ -66,7 +66,7 @@ def create_user():
 @admin_bp.route('/users/<int:user_id>', methods=['GET'])
 @admin_required
 def get_user(user_id):
-    user = db.session.get(User, user_id)
+    user = UserRepository.get_by_id(user_id)
     if user is None:
         return jsonify({'error': 'Пользователь не найден'}), 404
     return jsonify({'user': user.to_dict()}), 200
@@ -75,7 +75,7 @@ def get_user(user_id):
 @admin_bp.route('/users/<int:user_id>/role', methods=['PATCH'])
 @admin_required
 def change_role(user_id):
-    user = db.session.get(User, user_id)
+    user = UserRepository.get_by_id(user_id)
     if user is None:
         return jsonify({'error': 'Пользователь не найден'}), 404
 
@@ -85,22 +85,20 @@ def change_role(user_id):
         return jsonify({'error': 'Недопустимая роль',
                         'allowed': [r.value for r in Role]}), 400
 
-    user.role = role
-    db.session.commit()
+    user = UserRepository.update_role(user, role)
     return jsonify({'message': 'Роль обновлена', 'user': user.to_dict()}), 200
 
 
 @admin_bp.route('/users/<int:user_id>', methods=['DELETE'])
 @admin_required
 def delete_user(user_id):
-    user = db.session.get(User, user_id)
+    user = UserRepository.get_by_id(user_id)
     if user is None:
         return jsonify({'error': 'Пользователь не найден'}), 404
     if user.id == g.user.id:
         return jsonify({'error': 'Нельзя удалить собственный аккаунт'}), 400
 
-    db.session.delete(user)
-    db.session.commit()
+    UserRepository.delete(user)
     return jsonify({'message': 'Пользователь удалён', 'id': user_id}), 200
 
 
@@ -108,8 +106,8 @@ def delete_user(user_id):
 @admin_required
 def stats():
     return jsonify({
-        'users': User.query.count(),
-        'projects': Project.query.count(),
-        'tasks': Task.query.count(),
-        'comments': Comment.query.count(),
+        'users': UserRepository.count(),
+        'projects': ProjectRepository.count(),
+        'tasks': TaskRepository.count(),
+        'comments': CommentRepository.count(),
     }), 200
