@@ -42,5 +42,5 @@
 {% endblock %}
 
 {% block scripts %}
-{# Модуль D05 M2 подключит здесь static/js/kanban.js для загрузки задач и drag-and-drop. #}
+<script src="{{ url_for('static', filename='js/kanban.js') }}"></script>
 {% endblock %}

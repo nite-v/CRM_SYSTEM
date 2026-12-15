@@ -38,8 +38,26 @@
             </table>
         </div>
     </div>
+
+    <div class="panel-card hidden" id="create-user-form-card">
+        <header><span>Новый пользователь</span></header>
+        <div style="padding: 18px;">
+            <form id="create-user-form" class="form">
+                <input class="input" name="username" placeholder="Логин (мин. 3 символа)" autocomplete="username" required>
+                <input class="input" name="email" type="email" placeholder="Email" autocomplete="email" required>
+                <input class="input" name="password" type="password" placeholder="Пароль (мин. 6 символов)" autocomplete="new-password" required>
+                <select class="input" name="role">
+                    <option value="worker">Роль: Worker</option>
+                    <option value="manager">Роль: Manager</option>
+                    <option value="admin">Роль: Admin</option>
+                </select>
+                <button type="submit" class="btn btn-primary btn-block">Создать</button>
+                <p class="msg"></p>
+            </form>
+        </div>
+    </div>
 {% endblock %}
 
 {% block scripts %}
-{# Модуль D05 M2 подключит здесь JS для загрузки /admin/users и /admin/stats через Fetch API. #}
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
 {% endblock %}

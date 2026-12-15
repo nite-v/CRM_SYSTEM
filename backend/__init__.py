@@ -46,8 +46,10 @@ def create_app(config_name: str = 'development') -> Flask:
     # --- Blueprints -------------------------------------------------------
     from backend.admin import admin_bp
     from backend.auth import auth_bp
+    from backend.tasks import tasks_bp
     app.register_blueprint(auth_bp)
     app.register_blueprint(admin_bp)
+    app.register_blueprint(tasks_bp)
 
     # --- Приветственная страница -----------------------------------------
     @app.route('/')

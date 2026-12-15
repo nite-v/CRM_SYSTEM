@@ -158,6 +158,27 @@ class Task(db.Model):
     creator = db.relationship("User", back_populates="tasks_created", foreign_keys=[created_by])
     comments = db.relationship("Comment", back_populates="task", cascade="all, delete-orphan")
 
+    def to_dict(self) -> dict:
+        """Сериализация задачи для JSON-API (Канбан-доска, ИИ-анализ).
+
+        Хэши и внутренние поля не попадают в ответ.
+        """
+        return {
+            'id': self.id,
+            'title': self.title,
+            'description': self.description,
+            'status': self.status.value,
+            'priority': self.priority.value,
+            'project_id': self.project_id,
+            'project_name': self.project.name if self.project else None,
+            'assigned_to': self.assigned_to,
+            'assignee': self.assignee.username if self.assignee else None,
+            'created_by': self.created_by,
+            'creator': self.creator.username if self.creator else None,
+            'deadline': self.deadline.isoformat() if self.deadline else None,
+            'created_at': self.created_at.isoformat() if self.created_at else None,
+        }
+
     def __repr__(self):
         return f"<Task {self.title} [{self.status.value}]>"
 

@@ -387,3 +387,47 @@ table.admin-table {
     .nav a { padding: 6px 9px; font-size: .85rem; }
     .container { padding: 16px 12px; }
 }
+
+/* ---------- Toast-уведомления (D05 M2) ---------------------------------- */
+.toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 100;
+    max-width: min(320px, 90vw);
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    background: var(--text);
+    color: #fff;
+    font-size: .9rem;
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity .2s, transform .2s;
+    pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+.toast.err { background: var(--danger); }
+.toast.ok  { background: var(--success); }
+
+/* ---------- Утилиты и доп. элементы форм (D05 M2) ----------------------- */
+.hidden { display: none !important; }
+.btn-sm { padding: 5px 10px; font-size: .82rem; }
+
+select.input {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 1rem;
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    appearance: none;
+}
+select.input:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-soft);
+}
+.role-select { width: auto; padding: 6px 10px; font-size: .85rem; }
