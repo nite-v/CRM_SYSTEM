@@ -11,6 +11,18 @@ class TaskRepository:
         return db.session.get(Task, task_id)
 
     @classmethod
+    def create(cls, *, title, description, status, priority, project_id,
+               assigned_to, created_by, deadline=None):
+        """Создаёт задачу и коммитит. ``status``/``priority`` — значения enum."""
+        task = Task(title=title, description=description, status=status,
+                    priority=priority, project_id=project_id,
+                    assigned_to=assigned_to, created_by=created_by,
+                    deadline=deadline)
+        db.session.add(task)
+        db.session.commit()
+        return task
+
+    @classmethod
     def list_all(cls):
         return Task.query.order_by(Task.created_at.desc()).all()
 

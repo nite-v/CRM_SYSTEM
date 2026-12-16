@@ -46,11 +46,18 @@ def create_app(config_name: str = 'development') -> Flask:
 
     # --- Blueprints -------------------------------------------------------
     from backend.admin import admin_bp
+    from backend.ai import ai_bp
     from backend.auth import auth_bp
     from backend.tasks import tasks_bp
     app.register_blueprint(auth_bp)
     app.register_blueprint(admin_bp)
     app.register_blueprint(tasks_bp)
+    app.register_blueprint(ai_bp)
+
+    # --- Фоновые уведомления (D05 M4) -------------------------------------
+    # Пул потоков + логгер; корректный shutdown регистрируется через atexit.
+    from backend.notifications import init_notifications
+    init_notifications(app)
 
     # --- Приветственная страница -----------------------------------------
     @app.route('/')

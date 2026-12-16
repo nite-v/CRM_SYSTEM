@@ -29,6 +29,11 @@ class UserRepository:
         return User.query.order_by(User.id).all()
 
     @classmethod
+    def list_workers(cls):
+        """Все исполнители (role=WORKER) — для формы создания задачи (M4)."""
+        return User.query.filter_by(role=Role.WORKER).order_by(User.id).all()
+
+    @classmethod
     def count(cls):
         return User.query.count()
 

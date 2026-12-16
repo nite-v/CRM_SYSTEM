@@ -53,3 +53,6 @@ build_exe/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# ---- Логи (D05 M4: фоновые уведомления) ----
+*.log

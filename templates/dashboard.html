@@ -4,9 +4,91 @@
 
 {% block content %}
     <div class="page-head">
-        <h1>Канбан-доска</h1>
-        <p class="muted">Перетащите карточку задачи между колонками, чтобы изменить её статус.</p>
+        <div class="page-head-text">
+            <h1>Канбан-доска</h1>
+            <p class="muted">Перетащите карточку задачи между колонками, чтобы изменить её статус.</p>
+        </div>
+        <div class="page-head-actions">
+            {% if g.user.role.value != 'worker' %}
+            <button type="button" class="btn" id="new-task-btn">＋ Новая задача</button>
+            {% endif %}
+            <button type="button" class="btn btn-primary" id="ai-advice-btn">✦ Совет от ИИ</button>
+        </div>
     </div>
+
+    <!-- Модальное окно совета ИИ (D05 M4) -->
+    <div class="modal-overlay hidden" id="ai-modal" role="dialog" aria-modal="true"
+         aria-labelledby="ai-modal-title">
+        <div class="modal">
+            <header class="modal-head">
+                <h2 id="ai-modal-title">✦ Совет от ИИ</h2>
+                <button type="button" class="modal-close" id="ai-modal-close"
+                        aria-label="Закрыть">×</button>
+            </header>
+            <div class="modal-body" id="ai-modal-body">
+                <div class="ai-spinner" id="ai-spinner">
+                    <span class="spinner"></span>
+                    <p class="muted">Анализирую ваши задачи в работе…<br>(до 20 с — реальный LLM)</p>
+                </div>
+                <div class="ai-advice hidden" id="ai-advice"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно создания задачи (D05 M4) -->
+    {% if g.user.role.value != 'worker' %}
+    <div class="modal-overlay hidden" id="task-modal" role="dialog" aria-modal="true"
+         aria-labelledby="task-modal-title">
+        <div class="modal">
+            <header class="modal-head">
+                <h2 id="task-modal-title">Новая задача</h2>
+                <button type="button" class="modal-close" id="task-modal-close"
+                        aria-label="Закрыть">×</button>
+            </header>
+            <form class="form" id="task-form" novalidate>
+                <label class="form-field">
+                    <span>Название <strong class="req">*</strong></span>
+                    <input class="input" type="text" name="title" id="tf-title"
+                           maxlength="200" required placeholder="Что нужно сделать?">
+                </label>
+                <label class="form-field">
+                    <span>Описание</span>
+                    <textarea class="input" name="description" id="tf-desc" rows="3"
+                              maxlength="2000" placeholder="Детали задачи (необязательно)"></textarea>
+                </label>
+                <div class="form-grid">
+                    <label class="form-field">
+                        <span>Проект <strong class="req">*</strong></span>
+                        <select class="input" name="project_id" id="tf-project" required></select>
+                    </label>
+                    <label class="form-field">
+                        <span>Исполнитель <strong class="req">*</strong></span>
+                        <select class="input" name="assigned_to" id="tf-assignee" required></select>
+                    </label>
+                </div>
+                <div class="form-grid">
+                    <label class="form-field">
+                        <span>Приоритет</span>
+                        <select class="input" name="priority" id="tf-priority">
+                            <option value="low">Низкий</option>
+                            <option value="medium" selected>Средний</option>
+                            <option value="high">Высокий</option>
+                        </select>
+                    </label>
+                    <label class="form-field">
+                        <span>Дедлайн</span>
+                        <input class="input" type="date" name="deadline" id="tf-deadline">
+                    </label>
+                </div>
+                <p class="msg err hidden" id="tf-error"></p>
+                <div class="form-actions">
+                    <button type="button" class="btn" id="task-modal-close-btn">Отмена</button>
+                    <button type="submit" class="btn btn-primary" id="tf-submit">Создать задачу</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% endif %}
 
     <div class="board" id="board">
         <section class="column" data-status="todo">
@@ -43,4 +125,6 @@
 
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/kanban.js') }}"></script>
+<script src="{{ url_for('static', filename='js/ai.js') }}"></script>
+<script src="{{ url_for('static', filename='js/task_form.js') }}"></script>
 {% endblock %}

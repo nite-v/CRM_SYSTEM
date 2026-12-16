@@ -10,6 +10,7 @@
 
     var STATUSES = ['todo', 'in_progress', 'done'];
     var PRIORITY_LABELS = { high: 'Высокий', medium: 'Средний', low: 'Низкий' };
+    var STATUS_LABELS = { todo: 'Todo', in_progress: 'In Progress', done: 'Done' };
 
     var board = document.getElementById('board');
     if (!board) return; // скрипт подключён только на дашборде
@@ -142,6 +143,10 @@
                 throw new Error(data.message || data.error || ('HTTP ' + res.status));
             }
             card.dataset.status = toStatus; // сервер подтвердил новый статус
+            // Пользователь видит ответ мгновенно: тост-уведомление о смене статуса.
+            var titleEl = card.querySelector('.task-title');
+            toast('🔔 «' + trunc(titleEl ? titleEl.textContent : 'задача', 30)
+                  + '» → ' + (STATUS_LABELS[toStatus] || toStatus), 'ok');
         } catch (err) {
             // Откат: возвращаем карточку на прежнее место.
             originalList.appendChild(card);
@@ -178,6 +183,11 @@
             .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
+    function trunc(s, n) {
+        s = String(s || '');
+        return s.length > n ? s.slice(0, n) + '…' : s;
+    }
+
     function toast(msg, kind) {
         var t = document.querySelector('.toast');
         if (!t) {
@@ -191,4 +201,7 @@
         clearTimeout(t._timer);
         t._timer = setTimeout(function () { t.classList.remove('show'); }, 3500);
     }
+
+    // Публичный API для других модулей (task_form.js): перерисовать доску.
+    window.TaskBoard = { reload: loadTasks };
 })();

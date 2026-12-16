@@ -6,6 +6,9 @@ Flask-SQLAlchemy==3.1.1
 SQLAlchemy==2.0.35
 Werkzeug==3.0.4
 PyJWT==2.9.0  # D05 M3: JWT-аутентификация
+requests>=2.31  # D05 M4: HTTP-клиент для DeepSeek/OpenRouter API
+llmf>=0.7  # D05 M4: ИИ-ассистент (LLMFree — keyless fallback)
+python-dotenv>=1.0  # D05 M4: загрузка .env (API-ключи DeepSeek/OpenRouter)
 
 # Инструменты разработки (требуются в последующих модулях)
 pytest==8.3.3
